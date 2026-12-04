@@ -9,10 +9,6 @@ featured: false
 
 本篇属于 [云原生 Agentic EDA 集群管理](/posts/agentic-eda-cluster) 系列。
 
-{/*
-  模板：这里只定下本篇要覆盖的结构，各节内容等实际跑通之后再补。
-*/}
-
 # 背景
 
 在 [上一篇](/posts/agentic-eda-cluster-scheduling) 中我们介绍了集群中存在的各类工作负载。
@@ -20,11 +16,4 @@ featured: false
 为此，设计一套合理的存储方案是非常必要的。
 
 每台节点上有 4 × 7 TB NVMe，集群另有一个 101 TB 的 GPFS 目录挂载。两者的容量、延迟和能不能跨节点访问都不一样，所以先得弄清楚哪些数据该放在哪一层。
-
-# 数据分类
-
-# 本地 NVMe
-
-# 共享存储
-
-# 在 Pod 里挂载
+ 
