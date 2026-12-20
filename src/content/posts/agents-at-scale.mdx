@@ -9,7 +9,7 @@ featured: false
 
 # [Agent Substrate](https://ate.dev)
 
-Substrate 这个词比较多的出现在生物或者半导体领域中，表达底物或者基板的意思；
+Substrate 这个词比较多地出现在生物或者半导体领域中，表达底物或者基板的意思；
 用在这里可能是想说这套东西是用于 Agent 的底层基础设施。
 
 ## [k8s官方对此的 podcast](https://kubernetespodcast.com/episode/272-agent-substrate/)
@@ -18,15 +18,15 @@ Substrate 这个词比较多的出现在生物或者半导体领域中，表达�
 
 ### Agent 工作负载的特征
 
-Agent 是一类具有特殊性质的新型工作负载，它本身需要隔离的虚拟机环境来运行，环境中应当具有文件系统、终端等必要能力。
-同时在其运行过程中又*经常会出现空闲的情况*，比如 Agent 需要等待 LLM 响应，或者与人交互的时候需要等待人类审批等；整体空闲率甚至超过 90%，成为可观的问题。
+Agent 是一类具有特殊性质的新型工作负载，它本身需要隔离的沙箱环境来运行，环境中应当具有文件系统、终端等必要能力。
+同时在其运行过程中又*经常会出现空闲的情况*，比如 Agent 需要等待 LLM 响应，或者与人交互的时候需要等待人类审批等；整体空闲率甚至超过 90%，成为不容忽视的问题。
 
 > [!note] 我对于空闲的理解
-> 在我的理解中，Agent 的运行是一个纯 IO 密集的过程，因为整个过程基本上就是如下两个过程的交替：请求 LLM API 端点等待模型推理服务的响应；调用工具后等待工具执行完成/等待外部响应。
-> 这两个过程都基本上是完全在等待 IO。
-> 因此 Agent 的空闲是本质性的，不是一个可以通过重新编写 Agent Harness 代码来优化掉的问题。
+> Agent 的运行是纯 IO 密集的，因为整个过程就是如下两个过程的交替：请求 LLM API 端点然后等待模型推理服务的响应；调用工具后等待工具执行完成/等待外部响应。
+> 这两个过程都完全是在等待 IO。
+> 因此 Agent 的空闲是结构性的，不是一个可以通过重新编写 Agent Harness 代码来优化掉的问题。
 
-现在的问题是 k8s 是为服务于传统应用（数据库，web 服务等）而设计的。
+现在的问题是 k8s 是为传统应用（数据库，web 服务等）而设计的。
 这些应用从设计之初的工作方式就是启动一次然后持久占用资源；而 k8s 目前的原语正是基于这种特征而设计。
 对于这些应用，启动速度显得无伤大雅，因为启动后就可以持续为多用户提供服务。
 
@@ -36,11 +36,11 @@ Agent 是一类具有特殊性质的新型工作负载，它本身需要隔离�
 ### Suspend 和 Resume
 
 一个自然的想法是，如果 Agent 这种负载能够轻量级的挂起（suspend），然后在用户需要的时候恢复（resume），就能应对上述需求了；
-然而现实是 k8s 不支持挂起恢复这种操作，因为 k8s 默认假设 pod 是无状态可缩放的，所以停止 pod 是 scale 到 0 并将现有 pod 优雅终止，容器内的进程和状态会全部丢失掉；这显然不是 Agent 所期望的挂起行为。
+然而现实是 k8s 不支持挂起恢复这种操作，因为 k8s 默认假设 pod 是无状态可缩放的，所以停止 pod 意味着 scale 到 0 并将现有 pod 优雅终止，容器内的进程和状态会全部丢失掉；这显然不是 Agent 所期望的挂起行为。
 
 如果要从用户体验出发，就只能选择让 Agent 实例持久服务来避免状态丢失和启动开销，导致其多数时间都是空转，无端占用着资源。
 在这种情况下，Agent 资源的占用是随着用户数量而线性增长的，而非像传统应用那样根据当前实际活跃工作量而增长。
-要求服务提供商必须从资源占用和用户体验之间做权衡是不合理的，因此才需要新的原语来应对这一问题。
+要求服务提供商必须在资源占用和用户体验之间做权衡是不合理的，因此才需要新的原语来应对这一问题。
 
 挂起与恢复关乎虚拟机的快照（Snapshot）概念。
 所有的 VM hypervisor 都会有 suspend 和 resume 的能力。
@@ -51,7 +51,7 @@ Agent Substrate 目前支持将快照文件存储到本地磁盘或云存储。
 
 ### Actor 和 Worker
 
-在 Agent Sandbox / Substrate 中区分 actor 和 worker 的概念。
+在 Agent Substrate 中区分 actor 和 worker 的概念。
 其中 actor 代表的是 agent 的执行生命周期，对应到常用 harness 上就是一个 session；而 worker 则是运行这些 session 的执行环境。
 
 > [!note] 我对于 actor-worker 的理解
@@ -59,12 +59,12 @@ Agent Substrate 目前支持将快照文件存储到本地磁盘或云存储。
 > 其中 [go 语言采用的 goroutine 是 M:N 有栈协程](https://www.youtube.com/watch?v=f6kdp27TYZs)，M 个虚拟的 goroutine 对应 N 个系统线程。
 > 
 > 把这套思想引入到 Agent 上是自然的：Agent session （actor）对应虚拟线程，执行环境（worker）对应系统线程。
-> 在具体实现中，actor 是 Agent Substrate 自定义的一种 API 资源，其中包含 snapshot；worker 是一个 pod，其中运行一个 gVisor Sandbox。
+> 在具体实现中，actor 是 Agent Substrate 控制面中的一种 API 资源（记录），其中包含 snapshot；worker 是一个 pod，其中运行一个 Sandbox（gVisor 或 microVM）。
 > 
-> 当然，这套模型看起来好像也可以使用 k8s 原本的 pod-node 模型来对应，但：
+> 当然，这套模型看起来也可以使用 k8s 原本的 pod-node 模型来对应，但：
 > 
 > - 前文已经解释 k8s 原生不支持 suspend resume 这套原语，与需求不符；
-> - 而且 snapshot 的运行环境必须是虚拟机 Sandbox 而非 k8s 的容器运行时；
+> - 而且 snapshot 需要 gVisor 或 microVM 这类 Sandbox 运行时，而非 k8s 的普通容器运行时；
 > - 而且把 worker pod 交给 k8s 来进行资源管理和调度是非常合理的选择；
 > 
 > 所以引入这套 actor-worker 是非常有必要的，在这套模型中 worker 占据了 node 的抽象概念，而 actor 占据了 pod 的概念。
@@ -80,14 +80,14 @@ k8s-sig 官方推出的新的*沙箱编排器*。
 
 最主要的特点是提出了一种名为 `Sandbox` 的新 CRD。
 
-目前 k8s 所提供的 Deployment 和 StatefulSet 两种控制器：
+k8s 用于长期运行工作负载的两种常见控制器是 Deployment 和 StatefulSet：
 
 - Deployment 把 pod 当作无状态的可缩放资源来管理；
-- StatefulSet 可以带状态，而且每个 Pod 都有独立的身份，这个身份是按照 Set 内的顺序编号的，其中每一个 Pod 都会起一套 StatefulSet + Service + PVC。
+- StatefulSet 可以带状态：每个 Pod 的名字按顺序编号并且固定不变（如 `web-0`、`web-1`），各自有一份独立的 PVC 存数据，再配上提前建好的 headless Service，就能有固定的域名。
 
 这一动机是，Agent Sandbox 需要：1. 有内部状态；2. 有独立身份。
 
-Agent Sandbox 作为一个开源项目，真正聚焦在 pod 的生命周期上：确保我们能最高效地交付那个 pod，并在挂起 pod 这件事上提供更直观的人机工程。
+Agent Sandbox 作为一个开源项目，真正聚焦在 pod 的生命周期上：确保我们能最高效地交付那个 pod，并在挂起 Sandbox（保留其状态、杀掉 pod）这件事上提供更直观的人机工程。
 
 # [Google ax](https://agentexecutor.io)
 
@@ -95,4 +95,4 @@ Agent Sandbox 作为一个开源项目，真正聚焦在 pod 的生命周期上�
 
 # [gvisor](https://gvisor.dev/)
 
-# [Firecraker](firecracker-microvm.io)
+# [Firecracker](https://firecracker-microvm.github.io)
