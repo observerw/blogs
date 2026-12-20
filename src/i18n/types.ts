@@ -3,7 +3,7 @@ export interface UIStrings {
     home: string;
     posts: string;
     tags: string;
-    about: string;
+    resume: string;
     archives: string;
     search: string;
   };
@@ -21,6 +21,11 @@ export interface UIStrings {
     editPage: string;
     previousPost: string;
     nextPost: string;
+    copyMarkdown: string;
+    copyMarkdownTitle: string;
+    copyMarkdownUnavailable: string;
+    copied: string;
+    copyFailed: string;
   };
   pagination: {
     prev: string;

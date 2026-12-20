@@ -1,0 +1,19 @@
+---
+title: "云原生 Agentic EDA 集群管理：调度管理"
+pubDatetime: 2026-11-05T18:00:00+08:00
+description: "在 Kubernetes 上为异构负载设计集群调度与管理方案"
+tags: ["EDA", "Kubernetes", "Cloud Native"]
+draft: false
+featured: false
+---
+
+本篇属于 [云原生 Agentic EDA 集群管理](/posts/agentic-eda-cluster) 系列。
+
+# 背景
+
+集群不是训练专用的，要同时跑三种差别很大的负载：
+
+- **[Coder](https://coder.com/) workspace**：给用户使用的交互式开发环境；
+- **分布式训练**：LLM 训练任务，当所训练的 LLM 参数量很大时就必须考虑分布式训练；
+- **常驻 GPU/CPU 服务**：如 vLLM 部署，专门用于向外提供持久化的服务，需要一直活着；
+
