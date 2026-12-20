@@ -148,14 +148,6 @@
   color: var(--foreground);
 }
 
-/* 中文正文两端对齐；直接写在 li 上的列表文字也一并处理 */
-#article p,
-#article li,
-#article dd {
-  text-align: justify;
-  text-justify: inter-ideograph;
-}
-
 #article h1,
 #article h2,
 #article h3,
@@ -301,8 +293,8 @@ html[data-theme="dark"] #article :not(pre) > code {
 
 #article pre {
   padding: 1rem 1.15rem;
-  border: 0;
-  border-radius: 0.45rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0;
   font-size: 0.8125rem;
   line-height: 1.65;
 }
@@ -327,8 +319,18 @@ html[data-theme="dark"] #article :not(pre) > code {
   position: relative;
 }
 
+/* Wireframe, not a panel: the hairline is on `pre` above, and the reading
+   surface shows through instead of a Shiki fill. An ID selector outranks
+   `typography.css`'s Shiki background in both themes, so `--shiki-*-bg` is left
+   unused. */
 #article .astro-code {
-  border: 0;
+  background: transparent;
+}
+
+/* The file-name badge the Shiki transformer appends to the `pre` carries a
+   Tailwind `rounded-md`; the wireframe keeps every corner square. */
+#article .astro-code > span {
+  border-radius: 0;
 }
 
 #article table {
@@ -337,15 +339,27 @@ html[data-theme="dark"] #article :not(pre) > code {
   line-height: 1.6;
 }
 
+/* Tufte's table: no grid, no tinted header. Two hairlines — under the header
+   and at the foot of the table — do the grouping, and the first cell sits flush
+   with the text column instead of being inset by its padding. */
 #article th,
 #article td {
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--border);
+  border: 0;
 }
 
-#article th {
-  background: var(--muted);
+#article th:first-child,
+#article td:first-child {
+  padding-inline-start: 0;
+}
+
+#article thead th {
+  border-bottom: 1px solid var(--border-strong);
   font-weight: 600;
+}
+
+#article tbody tr:last-child td {
+  border-bottom: 1px solid var(--border-strong);
 }
 
 #article .table-wrapper {
