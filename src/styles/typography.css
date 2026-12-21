@@ -5,6 +5,34 @@
   .app-prose {
     @apply prose;
 
+    /* Mixed CJK/Latin running text: justify the column edges and let the
+       browser add the inter-script gaps. `text-align: justify` expands
+       between Han characters because the page is `<html lang="zh-CN">`, so
+       no `text-justify` override is needed; `text-autospace` is still
+       Baseline 2025-new, and older browsers just ignore it. */
+    text-align: justify;
+    text-autospace: normal;
+
+    /* Headings, tables, figures and code keep their own alignment. */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    table,
+    figure,
+    figcaption,
+    pre {
+      text-align: start;
+    }
+
+    /* Code keeps its literal spacing, with no inter-script gaps. */
+    pre,
+    code {
+      text-autospace: no-autospace;
+    }
+
     h1,
     h2,
     h3,
