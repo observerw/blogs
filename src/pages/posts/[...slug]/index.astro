@@ -274,7 +274,7 @@ const markdownURL = new URL(markdownPath, Astro.url).href;
         : "-top-3";
 
       const copyButton = document.createElement("button");
-      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.className = `copy-code text-muted-foreground hover:bg-muted hover:text-foreground absolute end-3 ${topClass} rounded px-2 py-1 text-xs leading-4 font-medium transition-colors`;
       copyButton.innerHTML = copyButtonLabel;
       codeBlock.setAttribute("tabindex", "0");
       codeBlock.appendChild(copyButton);

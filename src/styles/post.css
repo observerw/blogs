@@ -293,7 +293,7 @@ html[data-theme="dark"] #article :not(pre) > code {
 
 #article pre {
   padding: 1rem 1.15rem;
-  border: 1px solid var(--border-strong);
+  border: 0;
   border-radius: 0;
   font-size: 0.8125rem;
   line-height: 1.65;
@@ -319,10 +319,9 @@ html[data-theme="dark"] #article :not(pre) > code {
   position: relative;
 }
 
-/* Wireframe, not a panel: the hairline is on `pre` above, and the reading
-   surface shows through instead of a Shiki fill. An ID selector outranks
-   `typography.css`'s Shiki background in both themes, so `--shiki-*-bg` is left
-   unused. */
+/* No frame: the code block has no border, and the reading surface shows
+   through instead of a Shiki fill. An ID selector outranks `typography.css`'s
+   Shiki background in both themes, so `--shiki-*-bg` is left unused. */
 #article .astro-code {
   background: transparent;
 }
